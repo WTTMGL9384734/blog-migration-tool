@@ -71,20 +71,10 @@ def fetch(url, binary=False, limit=MAX_BYTES):
 def text_html(value):
     return BeautifulSoup(value or '', 'html.parser').get_text(' ',strip=True)
 
+from content_format import clean_content
+
 def cleanup(html, base):
-    soup=BeautifulSoup(html or '', 'html.parser')
-    for tag in soup.select('script,style,form,nav,button,iframe,.sharedaddy,.jp-relatedposts,.comments-area,.post-navigation'):
-        tag.decompose()
-    for tag in soup.find_all(True):
-        for attr in list(tag.attrs):
-            if attr in ('class','id','style','srcset','sizes','loading','decoding','width','height') or attr.startswith('on'):
-                del tag[attr]
-        for attr in ('src','href','poster'):
-            if tag.get(attr):
-                val=tag[attr]
-                if val.startswith(('javascript:','data:')): del tag[attr]
-                else: tag[attr]=urljoin(base,val)
-    return str(soup)
+    return clean_content(html, base)
 
 def date_from(raw, fallback=None):
     if raw:
