@@ -1,4 +1,4 @@
-# Blog Migration Tool V12
+# Blog Migration Tool V13
 
 A browser-based Streamlit app that generates one WordPress WXR XML for import into Toggle.
 
@@ -18,5 +18,8 @@ Replace the files in the existing GitHub repository with the contents of the ZIP
 - This formatter does not download or host media, rewrite external website links, infer missing featured images, or alter post copy and heading hierarchy.
 - Malformed or non-WXR XML is rejected. Files exceeding configured limits are rejected rather than silently truncated.
 
-## V12 formatting update
+## V13 formatting update
 Both workflows use content_format.py for HTML cleanup. XML uploads additionally restore missing paragraphs from blank-line-separated raw content, preserving existing block markup. WordPress shortcodes and dynamic blocks are not executed. Deploy all Python files, including the new content_format.py.
+
+## V13.0.0
+Replace all application source files together, including new validation.py. Reboot the Streamlit app and verify the visible version is 13.0.0. Both export paths now require formatting validation before download. Upload results are invalidated when the source file or selected limit changes. The startup self-test blocks use if paragraph conversion fails. Run `python -m unittest discover -s tests -v` for synthetic regression checks. The actual client XML was tested locally but is not bundled to avoid distributing client data. Live Toggle import and Streamlit deployment remain unverified.
