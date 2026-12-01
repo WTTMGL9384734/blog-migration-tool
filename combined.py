@@ -7,6 +7,7 @@ import re
 from urllib.parse import urlparse, unquote, urlunparse
 from xml.etree import ElementTree as ET
 from bs4 import BeautifulSoup
+from content_format import clean_content
 from exporter import ExportError, checked_url, wp_posts, html_posts, media_urls, add
 
 def canonical(url):
@@ -53,7 +54,7 @@ def create_xml(bundle):
         add(item,'pubDate',email.utils.format_datetime(p['date']));add(item,'creator','migration','dc')
         add(item,'guid',p['url'],None,isPermaLink='false');add(item,'description')
         # Keep full content; normalize known CDN image references to attachment URLs.
-        soup=BeautifulSoup(p['body'],'html.parser')
+        soup=BeautifulSoup(clean_content(p['body'],p['url'],raw=True),'html.parser')
         for node in soup.find_all(True):
             for attr in ('src','poster','href'):
                 val=node.get(attr)
