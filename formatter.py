@@ -6,6 +6,7 @@ import re
 from xml.etree import ElementTree as ET
 from bs4 import BeautifulSoup
 from combined import canonical
+from content_format import clean_content
 
 WP='http://wordpress.org/export/1.2/'
 CONTENT='http://purl.org/rss/1.0/modules/content/'
@@ -21,13 +22,9 @@ def normalize_url(url):
     u=canonical(url.strip())
     return u
 
-def clean_html(html,aliases):
-    soup=BeautifulSoup(html or '', 'html.parser')
-    for element in list(soup.find_all(['script','style'])): element.decompose()
+def clean_html(html,aliases,base=''):
+    soup=BeautifulSoup(clean_content(html,base,raw=True), 'html.parser')
     for element in soup.find_all(True):
-        for attr in list(element.attrs):
-            if attr in ('style','class','id','srcset','sizes','loading','decoding') or attr.startswith('data-') or attr.startswith('on'):
-                del element.attrs[attr]
         for attr in ('src','poster'):
             if element.has_attr(attr):
                 original=element[attr];element[attr]=aliases.get(normalize_url(original),normalize_url(original))
@@ -70,7 +67,7 @@ def format_wxr(data, max_posts=100, max_media=100):
     known={k:k for k in ids}
     for item in posts:
         body=item.find('{'+CONTENT+'}encoded')
-        if body is not None: body.text=clean_html(body.text,known)
+        if body is not None: body.text=clean_html(body.text,known,item.findtext("link") or channel.findtext(tag("base_blog_url")) or channel.findtext("link") or "")
         for meta in item.findall(tag('postmeta')):
             if (meta.findtext(tag('meta_key')) or '').strip()=='_thumbnail_id':
                 v=meta.find(tag('meta_value'))
